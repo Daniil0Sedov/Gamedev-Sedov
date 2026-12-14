@@ -1,0 +1,110 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/Player.cs" id="1_player_script"]
+[ext_resource type="Texture2D" path="res://assets/player/Static.png" id="2_static1"]
+[ext_resource type="Texture2D" path="res://assets/player/Static2.png" id="3_static2"]
+[ext_resource type="Texture2D" path="res://assets/player/right1.png" id="4_right1"]
+[ext_resource type="Texture2D" path="res://assets/player/right2.png" id="5_right2"]
+[ext_resource type="Texture2D" path="res://assets/player/right3.png" id="6_right3"]
+[ext_resource type="Texture2D" path="res://assets/player/up1.png" id="7_up1"]
+[ext_resource type="Texture2D" path="res://assets/player/up2.png" id="8_up2"]
+[ext_resource type="Texture2D" path="res://assets/player/down1.png" id="9_down1"]
+[ext_resource type="Texture2D" path="res://assets/player/down2.png" id="10_down2"]
+[ext_resource type="Texture2D" path="res://assets/player/up-right1.png" id="11_upright1"]
+[ext_resource type="Texture2D" path="res://assets/player/up-right2.png" id="12_upright2"]
+[ext_resource type="Texture2D" path="res://assets/player/down-right1.png" id="13_downright1"]
+[ext_resource type="Texture2D" path="res://assets/player/down-right2.png" id="14_downright2"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_static1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_static2")
+}],
+"loop": true,
+"name": &"default",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_right1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_right2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_right3")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_down1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_down2")
+}],
+"loop": true,
+"name": &"run_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_downright1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_downright2")
+}],
+"loop": true,
+"name": &"run_down_right",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_up1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_up2")
+}],
+"loop": true,
+"name": &"run_up",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_upright1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_upright2")
+}],
+"loop": true,
+"name": &"run_up_right",
+"speed": 8.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 18.0
+height = 52.0
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_player")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0
+limit_right = 480
+limit_bottom = 720
+limit_smoothed = true
+position_smoothing_enabled = true
