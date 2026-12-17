@@ -3,75 +3,25 @@ using Godot;
 public partial class Player : CharacterBody2D
 {
     [Export] public float Speed = 300f;
-    [Export] public float ScreenMargin = 32f;
-
-    private AnimatedSprite2D _animatedSprite;
-    private Vector2 _screenSize;
-
-    public override void _Ready()
-    {
-        GD.Print("Игрок готов");
-        _animatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-        _screenSize = GetViewportRect().Size;
-        _animatedSprite.Play("default");
-    }
-
+    [Export] public float ScreenMargin = 24f;
+    public int Health = 100, Shield, Coins, Score;
+    public float BoostTime, Invulnerable;
+    private AnimatedSprite2D sprite;
+    public override void _Ready() { AddToGroup("player"); sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D"); sprite.Play("default"); CollisionLayer = 2; CollisionMask = 5; }
     public override void _PhysicsProcess(double delta)
     {
-        Vector2 input = Input.GetVector(
-            "move_left", "move_right",
-            "move_up", "move_down");
-
-        Velocity = input * Speed;
-        MoveAndSlide();
-
-        // Ограничение движения игрока пределами экрана (Домашка #3)
-        Position = new Vector2(
-            Mathf.Clamp(Position.X, ScreenMargin, _screenSize.X - ScreenMargin),
-            Mathf.Clamp(Position.Y, ScreenMargin, _screenSize.Y - ScreenMargin));
-
-        // 8-направленная анимация + отражение FlipH для левых направлений (Домашка #1 и #2)
-        UpdateAnimation(input);
+        float dt = (float)delta;
+        BoostTime = Mathf.Max(0, BoostTime-dt); Invulnerable = Mathf.Max(0, Invulnerable-dt);
+        Vector2 input = Input.GetVector("move_left", "move_right", "move_up", "move_down");
+        Velocity = input * Speed * (BoostTime > 0 ? 1.5f : 1f); MoveAndSlide();
+        Position = new Vector2(Mathf.Clamp(Position.X, ScreenMargin, 480-ScreenMargin), Mathf.Clamp(Position.Y, ScreenMargin, 720-ScreenMargin));
+        string anim = input == Vector2.Zero ? "default" : input.X != 0 && input.Y < 0 ? "run_up_right" : input.X != 0 && input.Y > 0 ? "run_down_right" : input.X != 0 ? "run" : input.Y < 0 ? "run_up" : "run_down";
+        sprite.FlipH = input.X < 0; if (sprite.Animation != anim) sprite.Play(anim);
+        sprite.Modulate = Invulnerable > 0 ? new Color(1, 0.5f, 0.5f) : Colors.White;
     }
-
-    private void UpdateAnimation(Vector2 input)
+    public void TakeDamage(int amount)
     {
-        if (input == Vector2.Zero)
-        {
-            _animatedSprite.FlipH = false;
-            if (_animatedSprite.Animation != "default")
-                _animatedSprite.Play("default");
-            return;
-        }
-
-        string anim;
-        if (input.X != 0 && input.Y < 0)
-        {
-            anim = "run_up_right";
-            _animatedSprite.FlipH = input.X < 0;
-        }
-        else if (input.X != 0 && input.Y > 0)
-        {
-            anim = "run_down_right";
-            _animatedSprite.FlipH = input.X < 0;
-        }
-        else if (input.X != 0)
-        {
-            anim = "run";
-            _animatedSprite.FlipH = input.X < 0;
-        }
-        else if (input.Y < 0)
-        {
-            anim = "run_up";
-            _animatedSprite.FlipH = false;
-        }
-        else
-        {
-            anim = "run_down";
-            _animatedSprite.FlipH = false;
-        }
-
-        if (_animatedSprite.Animation != anim)
-            _animatedSprite.Play(anim);
+        if (Invulnerable > 0 || Health <= 0) return;
+        int absorbed = Mathf.Min(Shield, amount); Shield -= absorbed; Health = Mathf.Max(0, Health - (amount-absorbed)); Invulnerable = 1f;
     }
 }
